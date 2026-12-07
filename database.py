@@ -44,6 +44,30 @@ def init_table():
            password_hash TEXT NOT NULL
        )
     ''')
+
+    # New single table that will replace saved_books and readlist_books
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS books (
+            id          INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id     INTEGER NOT NULL REFERENCES users(id),
+            ol_key      TEXT NOT NULL,
+            title       TEXT NOT NULL,
+            author      TEXT,
+            year        INTEGER,
+            cover_url   TEXT,
+            pages       INTEGER,
+            genre       TEXT,
+            status      TEXT NOT NULL DEFAULT 'want_to_read'
+                        CHECK (status IN ('want_to_read', 'reading', 'finished')),
+            is_liked    INTEGER NOT NULL DEFAULT 0,
+            rating      INTEGER CHECK (rating BETWEEN 1 AND 5),
+            review      TEXT,
+            started_at  TEXT,
+            finished_at TEXT,
+            added_at    TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            UNIQUE (user_id, ol_key)
+        )
+    ''')
     conn.commit()
     conn.close()
 
@@ -220,3 +244,87 @@ def get_books_by_status(user_id, status_type):
 
 def get_liked_books(user_id):
     return get_books_by_status(user_id, 'Liked')
+
+# ---------------------------------------------------------------------------
+# New functions for the single `books` table
+# ---------------------------------------------------------------------------
+
+VALID_STATUSES = ('want_to_read', 'reading', 'finished')
+
+
+def get_connection():
+    """Open a connection whose rows can be accessed by column name."""
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def add_book(user_id, book, status='want_to_read'):
+    """Save a book for a user. If the user already has it, do nothing.
+
+    `book` is a dict from api_service.fetch_books().
+    """
+    conn = get_connection()
+    conn.execute('''
+        INSERT INTO books (user_id, ol_key, title, author, year, cover_url, pages, genre, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (user_id, ol_key) DO NOTHING
+    ''', (user_id, book['ol_key'], book['title'], book.get('author'), book.get('year'),
+          book.get('cover_url'), book.get('pages'), book.get('genre'), status))
+    conn.commit()
+    conn.close()
+
+
+def set_status(user_id, ol_key, status):
+    """Move a book to another reading stage and record when it happened."""
+    if status not in VALID_STATUSES:
+        raise ValueError(f"Unknown status: {status}")
+
+    conn = get_connection()
+    if status == 'reading':
+        # COALESCE keeps the old start date if there is one, so pressing
+        # "reading" twice doesn't reset when you started.
+        conn.execute('''
+            UPDATE books SET status = ?, started_at = COALESCE(started_at, CURRENT_TIMESTAMP)
+            WHERE user_id = ? AND ol_key = ?
+        ''', (status, user_id, ol_key))
+    elif status == 'finished':
+        conn.execute('''
+            UPDATE books SET status = ?, finished_at = CURRENT_TIMESTAMP
+            WHERE user_id = ? AND ol_key = ?
+        ''', (status, user_id, ol_key))
+    else:
+        conn.execute('''
+            UPDATE books SET status = ?
+            WHERE user_id = ? AND ol_key = ?
+        ''', (status, user_id, ol_key))
+    conn.commit()
+    conn.close()
+
+
+def get_books(user_id, status=None, liked=None, reviewed=None):
+    """Return a user's books, optionally filtered.
+
+    get_books(1)                      -> all books
+    get_books(1, status='finished')   -> only finished books
+    get_books(1, liked=True)          -> only liked books
+    get_books(1, reviewed=True)       -> only books with a review
+    """
+    conditions = ["user_id = ?"]
+    values = [user_id]
+
+    if status is not None:
+        conditions.append("status = ?")
+        values.append(status)
+    if liked is not None:
+        conditions.append("is_liked = ?")
+        values.append(1 if liked else 0)
+    if reviewed:
+        conditions.append("review IS NOT NULL AND review != ''")
+
+    query = "SELECT * FROM books WHERE " + " AND ".join(conditions) + " ORDER BY added_at DESC"
+
+    conn = get_connection()
+    books = conn.execute(query, values).fetchall()
+    conn.close()
+    return books
