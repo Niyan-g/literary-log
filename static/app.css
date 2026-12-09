@@ -50,6 +50,31 @@ a { color: #8ab4ff; }
     padding: 4px 8px;
 }
 
+/* ---------- Demo banner ---------- */
+.demo-banner {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 10px 16px;
+    background: #1abc9c;
+    color: #0f1115;
+    font-weight: bold;
+}
+
+.demo-banner button.demo-signup {
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 14px;
+    background: #0f1115;
+    color: white;
+}
+
+.demo-banner button.demo-signup:hover { background: #2f3644; }
+
 /* ---------- Messages ---------- */
 .flash {
     max-width: 600px;
