@@ -2,7 +2,7 @@
 
 A personal reading tracker in the spirit of Letterboxd, for books. Search millions of books, keep a shelf of what you want to read, are reading and have finished, and rate, like and review what you read.
 
-**Live demo:** _coming soon_
+**Live demo:** https://niyan.pythonanywhere.com
 
 ![Screenshot of Literary Log](docs/screenshot.png)
 
