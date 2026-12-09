@@ -250,6 +250,7 @@ def get_liked_books(user_id):
 # ---------------------------------------------------------------------------
 
 VALID_STATUSES = ('want_to_read', 'reading', 'finished')
+VALID_RATINGS = (1, 2, 3, 4, 5)
 
 
 def get_connection():
@@ -309,6 +310,30 @@ def toggle_like(user_id, ol_key):
         UPDATE books SET is_liked = NOT is_liked
         WHERE user_id = ? AND ol_key = ?
     ''', (user_id, ol_key))
+    conn.commit()
+    conn.close()
+
+
+def set_rating(user_id, ol_key, rating):
+    """Save a 1-5 star rating for this user's book. Only finished books can be rated."""
+    if rating not in VALID_RATINGS:
+        raise ValueError(f"Rating must be 1-5, got: {rating!r}")
+    conn = get_connection()
+    conn.execute('''
+        UPDATE books SET rating = ?
+        WHERE user_id = ? AND ol_key = ? AND status = 'finished'
+    ''', (rating, user_id, ol_key))
+    conn.commit()
+    conn.close()
+
+
+def set_review(user_id, ol_key, review):
+    """Save the review text for this user's book. Only finished books can be reviewed."""
+    conn = get_connection()
+    conn.execute('''
+        UPDATE books SET review = ?
+        WHERE user_id = ? AND ol_key = ? AND status = 'finished'
+    ''', (review, user_id, ol_key))
     conn.commit()
     conn.close()
 
