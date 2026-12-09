@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "_macros.html" import book_info, shelf_buttons %}
+{% block title %}Search · Literary Log{% endblock %}
+
+{% block content %}
+    <form action="{{ url_for('home') }}" method="GET" class="search">
+        <input type="text" name="q" value="{{ query }}" placeholder="Search for a book..." required>
+        <button type="submit">Search</button>
+    </form>
+
+    <div class="books">
+        {% for book in books %}
+            <div class="book-card">
+                {{ book_info(book) }}
+                {{ shelf_buttons(book, shelf.get(book.ol_key)) }}
+            </div>
+        {% else %}
+            <p>No books found. Try another search.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

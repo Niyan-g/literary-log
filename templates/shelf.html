@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% from "_macros.html" import book_info, shelf_buttons %}
+{% block title %}My Shelf · Literary Log{% endblock %}
+
+{% block content %}
+    <h1 class="page-title">My Shelf</h1>
+
+    <div class="tabs">
+        {% for key, (label, filters) in views.items() %}
+            <a href="{{ url_for('shelf', view=key) }}" class="{{ 'active' if key == view }}">{{ label }}</a>
+        {% endfor %}
+    </div>
+
+    <div class="books">
+        {% for book in books %}
+            {% if view == 'reviews' %}
+                {# Review cards: click to flip between cover and review #}
+                <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                    <div class="flip-card-inner">
+                        <div class="flip-card-front">
+                            <img src="{{ book.cover_url }}" alt="{{ book.title }}"
+                                 onerror="this.onerror=null; this.src='https://placehold.co/200x300/2a2d34/ffffff?text=No+Cover';">
+                        </div>
+                        <div class="flip-card-back">
+                            <h3>{{ book.title }}</h3>
+                            <p class="meta">{{ book.author or 'Unknown author' }}</p>
+                            {% if book.rating %}<p class="stars-static">{{ '★' * book.rating }}{{ '☆' * (5 - book.rating) }}</p>{% endif %}
+                            <p class="review-text">"{{ book.review }}"</p>
+                            <span class="hint">Click to flip back</span>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="book-card">
+                    {{ book_info(book) }}
+                    {{ shelf_buttons(book, book) }}
+
+                    {% if book.status == 'finished' %}
+                        <form action="{{ url_for('shelf_rate') }}" method="POST" class="stars">
+                            <input type="hidden" name="ol_key" value="{{ book.ol_key }}">
+                            {% for n in range(1, 6) %}
+                                <button type="submit" name="rating" value="{{ n }}"
+                                        class="star {{ 'filled' if book.rating and n <= book.rating }}"
+                                        title="{{ n }} star{{ 's' if n > 1 }}">★</button>
+                            {% endfor %}
+                        </form>
+
+                        <details class="review-box">
+                            <summary>📝 {{ 'Edit review' if book.review else 'Write a review' }}</summary>
+                            <form action="{{ url_for('shelf_review') }}" method="POST">
+                                <input type="hidden" name="ol_key" value="{{ book.ol_key }}">
+                                <textarea name="review" rows="3" placeholder="What did you think?">{{ book.review or '' }}</textarea>
+                                <button type="submit" class="primary">Save review</button>
+                            </form>
+                        </details>
+                    {% endif %}
+
+                    <form action="{{ url_for('shelf_delete', book_id=book.id) }}" method="POST"
+                          onsubmit="return confirm('Remove this book from your shelf?');">
+                        <button type="submit" class="delete-btn">🗑️ Remove</button>
+                    </form>
+                </div>
+            {% endif %}
+        {% else %}
+            <p>Nothing here yet. <a href="{{ url_for('home') }}">Search for books</a> to add some.</p>
+        {% endfor %}
+    </div>
+{% endblock %}

@@ -1,0 +1,47 @@
+{# Hidden fields that send a book's details along with a form #}
+{% macro book_fields(book) %}
+    <input type="hidden" name="ol_key" value="{{ book.ol_key }}">
+    <input type="hidden" name="title" value="{{ book.title }}">
+    <input type="hidden" name="author" value="{{ book.author or '' }}">
+    <input type="hidden" name="year" value="{{ book.year or '' }}">
+    <input type="hidden" name="cover_url" value="{{ book.cover_url or '' }}">
+    <input type="hidden" name="pages" value="{{ book.pages or '' }}">
+    <input type="hidden" name="genre" value="{{ book.genre or '' }}">
+{% endmacro %}
+
+{# Cover, title and details shared by all book cards #}
+{% macro book_info(book) %}
+    <img src="{{ book.cover_url }}" alt="{{ book.title }}" class="cover"
+         onerror="this.onerror=null; this.src='https://placehold.co/200x300/2a2d34/ffffff?text=No+Cover';">
+    <h2>{{ book.title }}</h2>
+    <p class="meta">{{ book.author or 'Unknown author' }} • {{ book.year or 'Unknown year' }}</p>
+    {% if book.genre or book.pages %}
+        <p class="details">
+            {{ book.genre or '' }}{% if book.genre and book.pages %} • {% endif %}{% if book.pages %}{{ book.pages }} pages{% endif %}
+        </p>
+    {% endif %}
+{% endmacro %}
+
+{# Status buttons (want to read / reading / finished) and the like button.
+   `saved` is the user's saved row for this book, or None. #}
+{% macro shelf_buttons(book, saved) %}
+    {% set current = saved.status if saved else None %}
+    <div class="actions">
+        {% for value, icon, label in [('want_to_read', '📚', 'Want to read'),
+                                      ('reading', '📖', 'Reading'),
+                                      ('finished', '✅', 'Finished')] %}
+            <form action="{{ url_for('shelf_status') }}" method="POST" class="button-item">
+                {{ book_fields(book) }}
+                <input type="hidden" name="status" value="{{ value }}">
+                <button type="submit" class="{{ 'active' if current == value }}" title="{{ label }}">{{ icon }}</button>
+                <span class="{{ 'active-label' if current == value }}">{{ label }}</span>
+            </form>
+        {% endfor %}
+        <form action="{{ url_for('shelf_like') }}" method="POST" class="button-item">
+            {{ book_fields(book) }}
+            {% set liked = saved and saved.is_liked %}
+            <button type="submit" title="Like">{{ '❤️' if liked else '🤍' }}</button>
+            <span>{{ 'Liked' if liked else 'Like' }}</span>
+        </form>
+    </div>
+{% endmacro %}
