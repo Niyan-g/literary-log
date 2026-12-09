@@ -130,3 +130,67 @@ def test_users_only_see_their_own_shelf(client):
     signup_and_login(client, "ben")
     page = client.get("/shelf").get_data(as_text=True)
     assert "Dune" not in page
+
+
+# --- Demo mode -------------------------------------------------------------
+
+def make_demo_account(client, monkeypatch):
+    """Owner creates the demo account and adds a finished book, then logs out."""
+    signup_and_login(client, "demo", "owner-password")
+    client.post("/shelf/status", data=book_form(status="finished"))
+    client.post("/logout")
+    monkeypatch.setenv("DEMO_USERNAME", "demo")
+
+
+def test_no_demo_button_when_demo_is_off(client, monkeypatch):
+    monkeypatch.delenv("DEMO_USERNAME", raising=False)
+    assert b"Try the demo" not in client.get("/").data
+    response = client.post("/demo")
+    assert response.headers["Location"] == "/"
+
+
+def test_demo_button_logs_in_without_password(client, monkeypatch):
+    make_demo_account(client, monkeypatch)
+    assert b"Try the demo" in client.get("/").data
+
+    response = client.post("/demo")
+    assert response.headers["Location"] == "/shelf"
+    page = client.get("/shelf").get_data(as_text=True)
+    assert "Dune" in page
+    assert "read-only demo" in page
+
+
+def test_demo_visitors_cannot_change_anything(client, monkeypatch):
+    make_demo_account(client, monkeypatch)
+    client.post("/demo")
+    book_id = user_books(1)[0]["id"]
+
+    client.post("/shelf/status", data=book_form(status="reading"))
+    client.post("/shelf/like", data=book_form())
+    client.post("/shelf/rate", data={"ol_key": "/works/OL893415W", "rating": "1"})
+    client.post("/shelf/review", data={"ol_key": "/works/OL893415W", "review": "spam"})
+    client.post("/shelf/add", data=book_form(ol_key="/works/OL2W", title="Other"))
+    client.post(f"/shelf/delete/{book_id}")
+
+    books = user_books(1)
+    assert len(books) == 1
+    book = books[0]
+    assert book["status"] == "finished"
+    assert book["is_liked"] == 0
+    assert book["rating"] is None
+    assert book["review"] is None
+
+
+def test_owner_can_still_edit_demo_shelf_with_password(client, monkeypatch):
+    make_demo_account(client, monkeypatch)
+    client.post("/login", data={"username": "demo", "password": "owner-password"})
+    client.post("/shelf/like", data=book_form())
+    assert user_books(1)[0]["is_liked"] == 1
+
+
+def test_demo_banner_sign_up_goes_to_signup(client, monkeypatch):
+    make_demo_account(client, monkeypatch)
+    client.post("/demo")
+    response = client.post("/logout", data={"next": "signup"})
+    assert response.headers["Location"] == "/signup"
+    assert client.get("/shelf").status_code == 302      # demo session is gone

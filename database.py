@@ -85,6 +85,14 @@ def verify_user(username, password):
     return None
 
 
+def get_user_id(username):
+    """Return the id of the user with this name, or None if there is none."""
+    conn = get_connection()
+    user = conn.execute('SELECT id FROM users WHERE username = ?', (username,)).fetchone()
+    conn.close()
+    return user['id'] if user else None
+
+
 # ---------------------------------------------------------------------------
 # Books
 # ---------------------------------------------------------------------------

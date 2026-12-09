@@ -18,6 +18,16 @@
         </div>
     </nav>
 
+    {% if session.get('is_demo') %}
+        <div class="demo-banner">
+            👀 You're viewing a read-only demo shelf.
+            <form action="{{ url_for('logout') }}" method="POST">
+                <input type="hidden" name="next" value="signup">
+                <button type="submit" class="demo-signup">Sign up to make your own</button>
+            </form>
+        </div>
+    {% endif %}
+
     {% with messages = get_flashed_messages() %}
         {% if messages %}
             <div class="flash">

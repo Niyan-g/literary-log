@@ -62,3 +62,22 @@ margin: 0 auto;
 .btn:hover {
 background-color: #2980B9;
 }
+/* Demo button on the login page */
+.demo-box {
+text-align: center;
+margin-top: 24px;
+padding-top: 16px;
+border-top: 1px solid #eee;
+color: #555;
+}
+.btn-demo {
+background: #1abc9c;
+cursor: pointer;
+}
+.btn-demo:hover {
+background-color: #16a085;
+}
+.demo-hint {
+font-size: 13px;
+color: #999;
+}

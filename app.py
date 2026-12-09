@@ -36,6 +36,25 @@ def login_required(func):
     return wrapper
 
 
+def demo_username():
+    """Name of the read-only demo account, or None if demo mode is off.
+
+    Set the DEMO_USERNAME environment variable to turn demo mode on.
+    """
+    return os.environ.get("DEMO_USERNAME") or None
+
+
+def not_in_demo(func):
+    """Block changes for visitors using the read-only demo account."""
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        if session.get('is_demo'):
+            flash('This is a read-only demo. Sign up to build your own shelf!')
+            return go_back()
+        return func(*args, **kwargs)
+    return wrapper
+
+
 def book_from_form():
     """Collect the book details sent by a form's hidden fields into a dict."""
     return {
@@ -61,7 +80,7 @@ def go_back():
 @app.route('/')
 def home():
     if not session.get('logged_in'):
-        return render_template('login.html')
+        return render_template('login.html', demo_enabled=demo_username() is not None)
     search_query = request.args.get('q', 'subject:classics')
     books = fetch_books(search_query)
     # The user's saved books by key, so search results can show
@@ -119,9 +138,29 @@ def login():
     return redirect(url_for('home'))
 
 
+@app.route('/demo', methods=['POST'])
+def demo_login():
+    """Log a visitor into the read-only demo account, no password needed."""
+    name = demo_username()
+    user_id = db.get_user_id(name) if name else None
+    if user_id is None:
+        flash('The demo is not available right now.')
+        return redirect(url_for('home'))
+
+    session.clear()
+    session['logged_in'] = True
+    session['username'] = name
+    session['user_id'] = user_id
+    session['is_demo'] = True
+    return redirect(url_for('shelf'))
+
+
 @app.route('/logout', methods=['POST'])
 def logout():
     session.clear()
+    # The demo banner's "Sign up" button logs out and goes straight to sign-up
+    if request.form.get('next') == 'signup':
+        return redirect(url_for('signup'))
     return redirect(url_for('home'))
 
 
@@ -131,6 +170,7 @@ def logout():
 
 @app.route('/shelf/add', methods=['POST'])
 @login_required
+@not_in_demo
 def shelf_add():
     book = book_from_form()
     if not book['ol_key'] or not book['title']:
@@ -143,6 +183,7 @@ def shelf_add():
 
 @app.route('/shelf/status', methods=['POST'])
 @login_required
+@not_in_demo
 def shelf_status():
     book = book_from_form()
     status = request.form.get('status')
@@ -161,6 +202,7 @@ def shelf_status():
 
 @app.route('/shelf/like', methods=['POST'])
 @login_required
+@not_in_demo
 def shelf_like():
     book = book_from_form()
     if not book['ol_key'] or not book['title']:
@@ -174,6 +216,7 @@ def shelf_like():
 
 @app.route('/shelf/rate', methods=['POST'])
 @login_required
+@not_in_demo
 def shelf_rate():
     ol_key = request.form.get('ol_key')
     rating = request.form.get('rating', type=int)   # None if not a whole number
@@ -190,6 +233,7 @@ def shelf_rate():
 
 @app.route('/shelf/review', methods=['POST'])
 @login_required
+@not_in_demo
 def shelf_review():
     ol_key = request.form.get('ol_key')
     review = request.form.get('review', '').strip()
@@ -202,6 +246,7 @@ def shelf_review():
 
 @app.route('/shelf/delete/<int:book_id>', methods=['POST'])
 @login_required
+@not_in_demo
 def shelf_delete(book_id):
     db.delete_book(session['user_id'], book_id)
     return go_back()
