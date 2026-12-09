@@ -1,5 +1,7 @@
 # 📖 Literary Log
 
+[![Tests](https://github.com/Niyan-g/literary-log/actions/workflows/tests.yml/badge.svg)](https://github.com/Niyan-g/literary-log/actions/workflows/tests.yml)
+
 A personal reading tracker in the spirit of Letterboxd, for books. Search millions of books, keep a shelf of what you want to read, are reading and have finished, and rate, like and review what you read.
 
 **Live demo:** https://niyan.pythonanywhere.com (click **👀 Try the demo** to look around without signing up)
@@ -38,6 +40,10 @@ A personal reading tracker in the spirit of Letterboxd, for books. Search millio
 - Jinja escapes all user text in templates, so reviews can't inject scripts (XSS).
 - The session secret key comes from the `SECRET_KEY` environment variable; the production entry point (`wsgi.py`) refuses to start without it.
 
+## How it was built
+
+I came up with the idea and the features and built the first version with help from Gemini. I then reviewed and extended it with Claude through pull requests: redesigning the database (I designed the new schema), fixing bugs, adding automated tests and deploying it. I can explain every part of the code.
+
 ## Run it locally
 
 Requires Python 3.10+.
@@ -73,7 +79,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests use a temporary database and a fake book search, so they don't need internet access and never touch your real data.
+The tests use a temporary database and a fake book search, so they don't need internet access and never touch your real data. They also run automatically on GitHub for every push and pull request (see the badge at the top).
 
 ## Project structure
 
@@ -85,6 +91,7 @@ wsgi.py           entry point for production servers
 templates/        Jinja templates (base layout, search, shelf, login, signup)
 static/           CSS
 tests/            pytest tests
+.github/workflows GitHub Actions: runs the tests on every push
 ```
 
 ## Planned
