@@ -4,7 +4,10 @@ def fetch_books(query="subject:classics"):
     url = "https://openlibrary.org/search.json"
     # Passing params lets requests URL-encode the query, so searches with
     # spaces, '&', '#' etc. work correctly.
-    params = {"q": query, "limit": 12}
+    # Open Library only returns a few fields by default, so we ask for
+    # exactly the ones we use.
+    fields = "key,title,author_name,first_publish_year,cover_i,number_of_pages_median,subject"
+    params = {"q": query, "limit": 12, "fields": fields}
     headers = {
         "User-Agent": "MyBookApp/1.0 (contact@example.com)"
     }
@@ -26,11 +29,15 @@ def fetch_books(query="subject:classics"):
                 cover_url = "https://placehold.co/200x300/2a2d34/ffffff?text=No+Cover"
                 
             authors = item.get('author_name', ['Unknown Author'])
-            
+            subjects = item.get('subject', [])
+
             books.append({
+                'ol_key': item.get('key'),            # e.g. "/works/OL45804W"
                 'title': item.get('title', 'Untitled'),
                 'author': authors[0] if isinstance(authors, list) else authors,
-                'year': item.get('first_publish_year', 'N/A'),
+                'year': item.get('first_publish_year'),           # None if unknown
+                'pages': item.get('number_of_pages_median'),      # None if unknown
+                'genre': subjects[0] if subjects else None,       # first subject only
                 'cover': cover_url,
                 'cover_url': cover_url
             })

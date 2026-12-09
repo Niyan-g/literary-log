@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Literary Log{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+    <nav class="nav">
+        <a class="brand" href="{{ url_for('home') }}">📖 Literary Log</a>
+        <div class="nav-links">
+            <a href="{{ url_for('home') }}">Search</a>
+            <a href="{{ url_for('shelf') }}">My Shelf</a>
+            <form action="{{ url_for('logout') }}" method="POST">
+                <button type="submit" class="link-button">Log out ({{ session.get('username') }})</button>
+            </form>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            <div class="flash">
+                {% for message in messages %}<p>{{ message }}</p>{% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

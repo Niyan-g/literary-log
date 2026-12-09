@@ -1,0 +1,323 @@
+/* ---------- Base ---------- */
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0f1115;
+    color: white;
+}
+
+a { color: #8ab4ff; }
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px;
+}
+
+.page-title { text-align: center; }
+
+/* ---------- Navigation ---------- */
+.nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 24px;
+    background: #171a21;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+}
+
+.nav .brand {
+    color: white;
+    font-weight: bold;
+    font-size: 18px;
+    text-decoration: none;
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+}
+
+.nav-links a { color: #d6dbe4; text-decoration: none; }
+.nav-links a:hover { color: white; }
+
+.link-button {
+    width: auto;
+    height: auto;
+    font-size: 14px;
+    color: #9aa3b2;
+    padding: 4px 8px;
+}
+
+/* ---------- Messages ---------- */
+.flash {
+    max-width: 600px;
+    margin: 16px auto 0;
+    padding: 10px 16px;
+    background: #2a2f3a;
+    border-left: 4px solid #ffc107;
+    border-radius: 6px;
+}
+
+.flash p { margin: 4px 0; }
+
+/* ---------- Search ---------- */
+.search {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.search input {
+    width: min(420px, 70vw);
+    padding: 10px 14px;
+    font-size: 16px;
+    border-radius: 8px;
+    border: 1px solid #3b4252;
+    background: #171a21;
+    color: white;
+}
+
+.search button {
+    width: auto;
+    padding: 10px 18px;
+    font-size: 16px;
+    background: #007bff;
+}
+
+.search button:hover { background: #0056b3; }
+
+/* ---------- Shelf tabs ---------- */
+.tabs {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 24px;
+}
+
+.tabs a {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #171a21;
+    color: #d6dbe4;
+    text-decoration: none;
+}
+
+.tabs a.active { background: #007bff; color: white; }
+
+/* ---------- Book cards ---------- */
+.books {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    justify-content: center;
+}
+
+.book-card {
+    width: 320px;
+    text-align: center;
+    background: #171a21;
+    border-radius: 20px;
+    padding: 20px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+
+.cover {
+    width: 100%;
+    height: 400px;              /* Every book cover gets the same height */
+    object-fit: contain;        /* Prevents image distortion */
+    border-radius: 6px;
+    margin-bottom: 16px;
+}
+
+.meta {
+    color: #b8bec9;
+    margin-bottom: 8px;
+}
+
+.details {
+    color: #7f8796;
+    font-size: 13px;
+    margin-top: 0;
+    margin-bottom: 16px;
+}
+
+/* ---------- Action buttons ---------- */
+.actions {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 14px;
+    margin-bottom: 12px;
+}
+
+.button-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: aliceblue;
+    font-size: 12px;
+    margin: 0;
+}
+
+/* Plain icon buttons */
+button {
+    margin: 0 0 4px 0;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: white;
+    font-size: 25px;
+    line-height: 1;
+    cursor: pointer;
+    width: 40px;
+    height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease;
+}
+
+button:hover { background: #2f3644; }
+
+button.active { background: #2f3644; outline: 2px solid #007bff; }
+.active-label { color: #8ab4ff; font-weight: bold; }
+
+button.primary {
+    width: 100%;
+    height: auto;
+    padding: 8px;
+    font-size: 14px;
+    background: #007bff;
+}
+
+button.primary:hover { background: #0056b3; }
+
+.delete-btn {
+    width: auto;
+    height: auto;
+    padding: 6px 10px;
+    font-size: 14px;
+    color: #ff6b6b;
+}
+
+/* ---------- Rating stars ---------- */
+.stars { margin: 4px 0 8px; }
+
+.star {
+    width: 32px;
+    height: 32px;
+    font-size: 24px;
+    color: #555;
+}
+
+.star.filled { color: #ffc107; }
+
+/* Hovering a star lights it up together with all stars before it */
+.stars:hover .star { color: #ffc107; }
+.stars .star:hover ~ .star { color: #555; }
+
+/* ---------- Review box ---------- */
+.review-box {
+    margin: 8px 0;
+    text-align: left;
+}
+
+.review-box summary {
+    cursor: pointer;
+    text-align: center;
+    color: #d6dbe4;
+}
+
+.review-box form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.review-box textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 8px;
+    border-radius: 6px;
+    border: 1px solid #3b4252;
+    background: #0f1115;
+    color: white;
+    font-family: inherit;
+}
+
+/* ---------- Review flip cards ---------- */
+.flip-card {
+    width: 220px;
+    height: 340px;
+    perspective: 1000px;
+    cursor: pointer;
+}
+
+.flip-card-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    transition: transform 0.6s;
+    transform-style: preserve-3d;
+}
+
+.flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+
+.flip-card-front,
+.flip-card-back {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.flip-card-front { background: #1e1e1e; }
+
+.flip-card-front img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.flip-card-back {
+    background: #2b2b2b;
+    transform: rotateY(180deg);
+    padding: 15px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.flip-card-back h3 { margin: 0 0 4px; font-size: 16px; }
+.stars-static { color: #ffc107; margin: 4px 0; }
+
+.review-text {
+    font-size: 14px;
+    font-style: italic;
+    background: #1e1e1e;
+    padding: 10px;
+    border-radius: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow-y: auto;
+}
+
+.hint { font-size: 11px; color: #888; margin-top: 8px; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+    .nav { flex-direction: column; gap: 8px; }
+    .book-card { width: 100%; }
+}
