@@ -2,7 +2,7 @@
 
 A personal reading tracker in the spirit of Letterboxd, for books. Search millions of books, keep a shelf of what you want to read, are reading and have finished, and rate, like and review what you read.
 
-**Live demo:** https://niyan.pythonanywhere.com
+**Live demo:** https://niyan.pythonanywhere.com (click **👀 Try the demo** to look around without signing up)
 
 ![Screenshot of Literary Log](docs/screenshot.png)
 
@@ -13,6 +13,7 @@ A personal reading tracker in the spirit of Letterboxd, for books. Search millio
 - **Likes, 1–5 star ratings and reviews** (ratings and reviews for finished books)
 - **My Shelf page** with tabs: all, want to read, reading, finished, liked and reviews (reviews appear as flip cards)
 - **User accounts** with hashed passwords; every user only sees and changes their own books
+- **Read-only demo mode**: visitors can explore a sample shelf with one click, without an account
 
 ## Tech stack
 
@@ -55,6 +56,15 @@ python app.py
 ```
 
 Then open http://127.0.0.1:5000, sign up and start searching. The SQLite database (`bookshelf.db`) is created automatically.
+
+### Optional: demo mode
+
+To show a "Try the demo" button on the login page:
+
+1. Sign up for an account (e.g. `demo`) and fill its shelf with books.
+2. Set the environment variable `DEMO_USERNAME` to that account's name.
+
+Visitors who click the button see that shelf but can't change anything. You can still edit it by logging in with the account's password.
 
 ## Run the tests
 
