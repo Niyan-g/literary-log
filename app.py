@@ -59,6 +59,24 @@ def shelf_add():
     db.add_book(session['user_id'], book)
     return go_back()
 
+
+@app.route('/shelf/status', methods=['POST'])
+@login_required
+def shelf_status():
+    book = book_from_form()
+    status = request.form.get('status')
+    if not book['ol_key'] or not book['title']:
+        flash('Something went wrong: missing book details.')
+        return go_back()
+
+    # Make sure the book is on the shelf (does nothing if it already is)
+    db.add_book(session['user_id'], book)
+    try:
+        db.set_status(session['user_id'], book['ol_key'], status)
+    except ValueError:
+        flash('Something went wrong: Status invalid.')
+    return go_back()
+
 @app.route('/')
 def home():
     if not session.get('logged_in'):
