@@ -302,6 +302,17 @@ def set_status(user_id, ol_key, status):
     conn.close()
 
 
+def toggle_like(user_id, ol_key):
+    """Flip is_liked between 0 and 1 for this user's book."""
+    conn = get_connection()
+    conn.execute('''
+        UPDATE books SET is_liked = NOT is_liked
+        WHERE user_id = ? AND ol_key = ?
+    ''', (user_id, ol_key))
+    conn.commit()
+    conn.close()
+
+
 def get_books(user_id, status=None, liked=None, reviewed=None):
     """Return a user's books, optionally filtered.
 
