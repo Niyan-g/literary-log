@@ -364,3 +364,11 @@ def get_books(user_id, status=None, liked=None, reviewed=None):
     books = conn.execute(query, values).fetchall()
     conn.close()
     return books
+
+
+def delete_book(user_id, book_id):
+    """Remove a book from this user's shelf. Other users' books are never touched."""
+    conn = get_connection()
+    conn.execute("DELETE FROM books WHERE id = ? AND user_id = ?", (book_id, user_id))
+    conn.commit()
+    conn.close()
