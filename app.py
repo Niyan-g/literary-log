@@ -23,6 +23,42 @@ def login_required(func):
         return result
     return wrapper
 
+
+# ---------------------------------------------------------------------------
+# New routes for the single `books` table
+# ---------------------------------------------------------------------------
+import database as db
+
+
+def book_from_form():
+    """Collect the book details sent by a form's hidden fields into a dict."""
+    return {
+        'ol_key': request.form.get('ol_key'),
+        'title': request.form.get('title'),
+        'author': request.form.get('author'),
+        'year': request.form.get('year', type=int),
+        'cover_url': request.form.get('cover_url'),
+        'pages': request.form.get('pages', type=int),
+        'genre': request.form.get('genre'),
+    }
+
+
+def go_back():
+    """Send the user back to the page they came from (or home)."""
+    return redirect(request.referrer or url_for('home'))
+
+
+@app.route('/shelf/add', methods=['POST'])
+@login_required
+def shelf_add():
+    book = book_from_form()
+    if not book['ol_key'] or not book['title']:
+        flash('Something went wrong: missing book details.')
+        return go_back()
+
+    db.add_book(session['user_id'], book)
+    return go_back()
+
 @app.route('/')
 def home():
     if not session.get('logged_in'):
